@@ -77,10 +77,77 @@ function setSwapPrice(p){
 $('#swap-amount').addEventListener('input',updateSwap);
 chartMessage('Loading market data…');live();
 
-const heroToss=document.getElementById('hero-toss');
-const heroTossButton=document.getElementById('hero-toss-button');
-if(heroToss&&heroTossButton)heroTossButton.addEventListener('click',()=>{
- heroToss.classList.remove('is-tossing');
- void heroToss.offsetWidth;
- heroToss.classList.add('is-tossing');
-});
+(()=>{
+ const hero=document.getElementById('hero-toss');
+ const replay=document.getElementById('hero-toss-button');
+ const pause=document.getElementById('hero-motion-toggle');
+ const layer=document.getElementById('coin-bursts');
+ if(!hero||!replay||!pause||!layer)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=false, heroVisible=true, pointer=null, scrollTimer=0;
+ const enabled=()=>!paused&&!reduced.matches&&!document.hidden;
+ const restart=()=>{
+  if(!enabled())return;
+  hero.classList.remove('is-tossing');
+  void hero.offsetWidth;
+  hero.classList.add('is-tossing');
+ };
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;}, {threshold:.15}).observe(hero);
+ }
+ window.setInterval(()=>{if(heroVisible)restart();},2000);
+ replay.addEventListener('click',restart);
+ pause.addEventListener('click',()=>{
+  paused=!paused;
+  pause.setAttribute('aria-pressed',String(paused));
+  pause.textContent=paused?'Play motion':'Pause motion';
+  if(paused){hero.classList.remove('is-tossing');layer.replaceChildren();window.clearTimeout(scrollTimer);}
+  else if(heroVisible)restart();
+ });
+ const clamp=(n,limit)=>Math.min(limit-12,Math.max(12,n));
+ function burst(x,y,count){
+  if(!enabled())return;
+  while(layer.children.length>=4)layer.firstElementChild.remove();
+  const origin=document.createElement('span');
+  origin.className='coin-origin';
+  origin.style.left=clamp(x,window.innerWidth)+'px';
+  origin.style.top=clamp(y,window.innerHeight)+'px';
+  const dir=x<55?1:x>window.innerWidth-55?-1:0;
+  for(let n=0;n<count;n++){
+   const spark=document.createElement('span');
+   spark.className='coin-spark';
+   const sx=dir?dir*(n*13+15):(n-(count-1)/2)*28;
+   const sy=y<90?62:-64;
+   spark.style.setProperty('--arc-x',sx+'px');
+   spark.style.setProperty('--arc-y',sy+'px');
+   spark.style.setProperty('--finish-x',(sx*1.7)+'px');
+   spark.style.setProperty('--finish-y',(sy+30)+'px');
+   spark.style.setProperty('--lag',(n*55)+'ms');
+   const ns='http://www.w3.org/2000/svg';
+   const icon=document.createElementNS(ns,'svg');
+   icon.setAttribute('viewBox','-42 -42 88 88');
+   const coin=document.createElementNS(ns,'use');
+   coin.setAttribute('href','#rasso-coin-art');
+   icon.append(coin);spark.append(icon);origin.append(spark);
+  }
+  layer.append(origin);
+  window.setTimeout(()=>origin.remove(),850);
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target instanceof Element?event.target.closest('button,[role="button"],a.btn'):null;
+  if(!button||button===pause||button.matches(':disabled,[aria-disabled="true"]'))return;
+  const rect=button.getBoundingClientRect();
+  burst(rect.left+rect.width/2,rect.top+rect.height/2,3);
+ },{passive:true});
+ window.addEventListener('pointermove',event=>{
+  if(event.pointerType==='mouse')pointer={x:event.clientX,y:event.clientY};
+ },{passive:true});
+ window.addEventListener('scroll',()=>{
+  window.clearTimeout(scrollTimer);
+  if(!enabled())return;
+  scrollTimer=window.setTimeout(()=>{
+   const point=pointer||{x:window.innerWidth*.55,y:window.innerHeight*.55};
+   burst(point.x,point.y,2);
+  },210);
+ },{passive:true});
+})();
