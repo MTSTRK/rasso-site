@@ -169,20 +169,24 @@ header{height:3.6rem;padding:0 .9rem}.brand img{height:2.5rem}.soc img{width:1.9
 @keyframes rasso-coin-fly{0%{opacity:0;transform:translate(0,0) scale(.28)}12%{opacity:1}48%{opacity:1;transform:translate(var(--mid-x),var(--mid-y)) scale(var(--coin-size))}76%{opacity:1}100%{opacity:0;transform:translate(var(--end-x),var(--end-y)) scale(.52)}}
 @keyframes rasso-coin-spin{0%,100%{transform:rotate(-15deg) scaleX(1)}45%{transform:rotate(11deg) scaleX(.23)}70%{transform:rotate(22deg) scaleX(.92)}}
 @keyframes rasso-toss-nudge{0%,100%{transform:none}25%{transform:rotate(-1deg) translateY(-1.4%)}73%{transform:rotate(.45deg)}}
-.hero-toss-button{position:absolute;right:3%;bottom:6%;z-index:2;border:1px solid #dfff31;border-radius:999px;background:#101842;color:#fff;padding:.47em .8em;font:700 .78rem/1.15 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #070c32}
-.hero-toss-button span{color:#e3ff13;margin-left:.25em}.hero-toss-button:hover,.hero-toss-button:focus-visible{outline:2px solid #ffff8b;outline-offset:2px}
-@media(max-width:880px){.hero-toss{width:118%;margin:-.3rem -9% 0}.hero-toss-button{right:10%;bottom:6%}}
-@media(prefers-reduced-motion:reduce){.hero-toss.is-tossing .hero-coin,.hero-toss.is-tossing .hero-coin-spin,.hero-toss.is-tossing .hart{animation:none}.hero-coin-one{opacity:1;transform:translate(-90px,-56px) scale(.85)}.hero-toss-button{display:none}}
+
+
+@media(max-width:880px){.hero-toss{width:118%;margin:-.3rem -9% 0}}
+@media(prefers-reduced-motion:reduce){.hero-toss.is-tossing .hero-coin,.hero-toss.is-tossing .hero-coin-spin,.hero-toss.is-tossing .hart{animation:none}.hero-coin-one{opacity:1;transform:translate(-90px,-56px) scale(.85)}}
 
 .hero-toss.is-tossing .hero-coin{animation-duration:1.48s}
 .hero-toss.is-tossing .hero-coin-spin{animation-duration:.43s}
-.hero-motion-toggle{position:absolute;right:3%;bottom:calc(6% + 2.15rem);z-index:2;border:1px solid #a4b2f0;border-radius:999px;background:#101842;color:#fff;padding:.42em .7em;font:700 .7rem/1.15 system-ui,sans-serif;cursor:pointer}
-.hero-motion-toggle:focus-visible{outline:2px solid #ffff8b;outline-offset:2px}
+
+
 .coin-bursts{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .coin-origin{position:absolute;width:0;height:0;pointer-events:none}
 .coin-spark{position:absolute;width:1.9rem;height:1.9rem;left:-.95rem;top:-.95rem;animation:rasso-global-burst .62s cubic-bezier(.22,.5,.32,1) var(--lag,0ms) both}
 .coin-spark svg{width:100%;height:100%;animation:rasso-global-flip .32s ease-in-out var(--lag,0ms) 2 both}
 @keyframes rasso-global-burst{0%{opacity:0;transform:translate(0,0) scale(.35)}18%{opacity:1}65%{opacity:1;transform:translate(var(--arc-x),var(--arc-y)) scale(1)}100%{opacity:0;transform:translate(var(--finish-x),var(--finish-y)) scale(.7)}}
 @keyframes rasso-global-flip{0%,100%{transform:rotate(-12deg) scaleX(1)}50%{transform:rotate(17deg) scaleX(.28)}}
-@media(max-width:880px){.hero-motion-toggle{right:10%}}
-@media(prefers-reduced-motion:reduce){.hero-toss.is-tossing .hero-coin,.hero-toss.is-tossing .hero-coin-spin{animation:none}.hero-motion-toggle,.coin-bursts{display:none}}
+@media(max-width:880px){}
+@media(prefers-reduced-motion:reduce){.hero-toss.is-tossing .hero-coin,.hero-toss.is-tossing .hero-coin-spin{animation:none}}
+
+.coin-spark{width:2.5rem;height:2.5rem;left:-1.25rem;top:-1.25rem;animation-duration:.82s}
+.coin-spark-disk{display:block;width:100%;height:100%;border:.24rem solid #db9a27;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 48%,#fbd561 51%,#ffed96 65%,#bd731b 100%),url("art/avatar.webp") center/82% no-repeat,#ffd74e;box-shadow:0 0 0 1px #4c2406,0 .18rem 0 #8e4f0c,0 0 .55rem #ffd849;animation:rasso-global-flip .38s ease-in-out var(--lag,0ms) 2 both}
+@media(prefers-reduced-motion:reduce){.coin-bursts{display:block}.coin-origin-still .coin-spark,.coin-origin-still .coin-spark-disk{animation:none}.coin-origin-still .coin-spark{transform:translate(1.7rem,-1.7rem)}}

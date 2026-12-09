@@ -79,15 +79,13 @@ chartMessage('Loading market data…');live();
 
 (()=>{
  const hero=document.getElementById('hero-toss');
- const replay=document.getElementById('hero-toss-button');
- const pause=document.getElementById('hero-motion-toggle');
  const layer=document.getElementById('coin-bursts');
- if(!hero||!replay||!pause||!layer)return;
+ if(!hero||!layer)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- let paused=false, heroVisible=true, pointer=null, scrollTimer=0;
- const enabled=()=>!paused&&!reduced.matches&&!document.hidden;
+ let heroVisible=true, pointer=null, scrollTimer=0;
+ const enabled=()=>!document.hidden;
  const restart=()=>{
-  if(!enabled())return;
+  if(!enabled()||reduced.matches)return;
   hero.classList.remove('is-tossing');
   void hero.offsetWidth;
   hero.classList.add('is-tossing');
@@ -96,14 +94,6 @@ chartMessage('Loading market data…');live();
   new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;}, {threshold:.15}).observe(hero);
  }
  window.setInterval(()=>{if(heroVisible)restart();},2000);
- replay.addEventListener('click',restart);
- pause.addEventListener('click',()=>{
-  paused=!paused;
-  pause.setAttribute('aria-pressed',String(paused));
-  pause.textContent=paused?'Play motion':'Pause motion';
-  if(paused){hero.classList.remove('is-tossing');layer.replaceChildren();window.clearTimeout(scrollTimer);}
-  else if(heroVisible)restart();
- });
  const clamp=(n,limit)=>Math.min(limit-12,Math.max(12,n));
  function burst(x,y,count){
   if(!enabled())return;
@@ -113,6 +103,7 @@ chartMessage('Loading market data…');live();
   origin.style.left=clamp(x,window.innerWidth)+'px';
   origin.style.top=clamp(y,window.innerHeight)+'px';
   const dir=x<55?1:x>window.innerWidth-55?-1:0;
+  if(reduced.matches){origin.classList.add('coin-origin-still');count=1;}
   for(let n=0;n<count;n++){
    const spark=document.createElement('span');
    spark.className='coin-spark';
@@ -123,22 +114,19 @@ chartMessage('Loading market data…');live();
    spark.style.setProperty('--finish-x',(sx*1.7)+'px');
    spark.style.setProperty('--finish-y',(sy+30)+'px');
    spark.style.setProperty('--lag',(n*55)+'ms');
-   const ns='http://www.w3.org/2000/svg';
-   const icon=document.createElementNS(ns,'svg');
-   icon.setAttribute('viewBox','-42 -42 88 88');
-   const coin=document.createElementNS(ns,'use');
-   coin.setAttribute('href','#rasso-coin-art');
-   icon.append(coin);spark.append(icon);origin.append(spark);
+   const disk=document.createElement('span');
+   disk.className='coin-spark-disk';
+   spark.append(disk);origin.append(spark);
   }
   layer.append(origin);
-  window.setTimeout(()=>origin.remove(),850);
+  window.setTimeout(()=>origin.remove(),1000);
  }
  document.addEventListener('click',event=>{
-  const button=event.target instanceof Element?event.target.closest('button,[role="button"],a.btn'):null;
-  if(!button||button===pause||button.matches(':disabled,[aria-disabled="true"]'))return;
+  const button=event.target instanceof Element?event.target.closest('button,[role="button"],a[href],summary'):null;
+  if(!button||button.matches(':disabled,[aria-disabled="true"]'))return;
   const rect=button.getBoundingClientRect();
   burst(rect.left+rect.width/2,rect.top+rect.height/2,3);
- },{passive:true});
+ },{capture:true,passive:true});
  window.addEventListener('pointermove',event=>{
   if(event.pointerType==='mouse')pointer={x:event.clientX,y:event.clientY};
  },{passive:true});
