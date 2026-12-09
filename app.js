@@ -18,6 +18,7 @@ const j=await getJSON('https://api.dexscreener.com/latest/dex/pairs/'+CFG.chain+
 const p=(j.pairs||[]).find(p=>p.chainId===CFG.chain&&p.pairAddress.toLowerCase()===CFG.pair.toLowerCase()&&p.baseToken.address.toLowerCase()===TOKEN.toLowerCase());if(!p)throw Error('Pool mismatch');
 pool=CFG.pair;
 $('.pair h3').firstChild.textContent=p.baseToken.symbol+' / '+p.quoteToken.symbol+' ';
+$('#chart-ca-label').textContent=p.baseToken.symbol.length>3?p.baseToken.symbol.slice(0,3)+'…':p.baseToken.symbol;
 const price=Number(p.priceUsd),ch=Number(p.priceChange?.h24);
 $('.price').firstChild.textContent=p.priceUsd&&Number.isFinite(price)?'$'+px(price)+' ':'— ';
 const s=$('.price small');s.textContent=Number.isFinite(ch)?(ch>=0?'▲ +':'▼ ')+ch.toFixed(2)+'% (24h)':'';
@@ -48,4 +49,17 @@ $('#copy-contract').onclick=async()=>{
   try{await navigator.clipboard.writeText(TOKEN);status.textContent='Copied.';}
   catch{status.textContent='Could not copy automatically. Open BaseScan to copy the address.';}
 };
+const abbreviated=address=>address.slice(0,4)+'…'+address.slice(-4);
+function chartAddress(buttonId,valueId,address,kind){
+ const button=$(buttonId);
+ $(valueId).textContent=abbreviated(address);
+ button.title=address;
+ button.onclick=async()=>{
+  const status=$('#chart-copy-status');
+  try{await navigator.clipboard.writeText(address);status.textContent=kind+' copied';}
+  catch{status.textContent='Copy unavailable';}
+ };
+}
+chartAddress('#chart-copy-ca','#chart-ca',TOKEN,'CA');
+chartAddress('#chart-copy-pair','#chart-pair',CFG.pair,'PAIR');
 chartMessage('Loading market data…');live();
