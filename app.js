@@ -161,7 +161,7 @@ chartMessage('Loading market data…');live();
  if(!button)return;
  const status=document.getElementById('swap-wallet-status');
  const picker=document.getElementById('swap-wallet-picker');
- const select=document.getElementById('swap-wallet-provider');
+ let choosing=false;
  const wallets=[];
  let active=null, address='', chain='', busy=false, onAccounts, onChain, onDisconnect;
  const print=message=>{status.textContent=message;};
@@ -177,20 +177,19 @@ chartMessage('Loading market data…');live();
   wallets.push({provider,name:typeof name==='string'&&name.trim()?name.trim().slice(0,64):'Browser wallet'});
  };
  const redrawPicker=()=>{
-  const current=select.value;
-  select.replaceChildren();
-  const hint=document.createElement('option');
-  hint.value='';hint.textContent='Select a wallet';select.append(hint);
-  wallets.forEach((item,index)=>{
-   const option=document.createElement('option');
-   option.value=String(index);option.textContent=item.name;select.append(option);
+  picker.replaceChildren();
+  wallets.forEach(({provider,name})=>{
+   const option=document.createElement('button');
+   option.type='button';option.textContent=name;
+   option.addEventListener('click',()=>void connect(provider));
+   picker.append(option);
   });
-  select.value=current&&Number(current)<wallets.length?current:'';
   picker.hidden=false;
  };
  window.addEventListener('eip6963:announceProvider',event=>{
+  const count=wallets.length;
   addWallet(event.detail?.provider,event.detail?.info?.name);
-  if(!picker.hidden&&!busy&&!active)redrawPicker();
+  if(choosing&&!busy&&!active&&wallets.length!==count)redrawPicker();
  });
  window.dispatchEvent(new Event('eip6963:requestProvider'));
  function forget(){
@@ -208,13 +207,25 @@ chartMessage('Loading market data…');live();
  };
  button.addEventListener('click',async()=>{
   if(busy)return;
-  if(active){forget();picker.hidden=true;render();print('Disconnected from this page. Manage site permissions in your wallet.');return;}
+  if(active){forget();choosing=false;picker.hidden=true;render();print('Disconnected from this page. Manage site permissions in your wallet.');return;}
   window.dispatchEvent(new Event('eip6963:requestProvider'));
-  if(!wallets.length)addWallet(window.ethereum,'Browser wallet');
+  if(!wallets.length){
+   const fallback=window.ethereum;
+   if(Array.isArray(fallback?.providers)){
+    for(const provider of fallback.providers)addWallet(provider,provider?.isMetaMask?'MetaMask':'Browser wallet '+(wallets.length+1));
+   }
+   if(!wallets.length)addWallet(fallback,'Browser wallet');
+  }
   if(!wallets.length){print('No browser wallet found. Open RASSO in your wallet browser, or use Open in Uniswap.');return;}
-  if(wallets.length>1 && (picker.hidden||select.value==='')){redrawPicker();select.focus();print('Choose a wallet, then press Connect Wallet.');return;}
-  const provider=wallets[wallets.length>1?Number(select.value):0]?.provider;
-  if(!provider)return;
+  if(wallets.length>1){
+   choosing=true;redrawPicker();picker.firstElementChild?.focus();
+   print('Multiple wallets detected. Tap the wallet you want to use.');return;
+  }
+  await connect(wallets[0].provider);
+ });
+ async function connect(provider){
+  if(busy||active)return;
+  choosing=false;picker.hidden=true;
   busy=true;button.disabled=true;print('Confirm the connection in your wallet.');
   try{
    const accounts=await provider.request({method:'eth_requestAccounts'});
@@ -235,5 +246,5 @@ chartMessage('Loading market data…');live();
    forget();
    print(error?.code===4001?'Connection declined.':error?.code===-32002?'Open your wallet to finish the pending connection.':'Could not connect. Check your wallet and try again.');
   }finally{busy=false;button.disabled=false;}
- });
+ }
 })();
