@@ -151,3 +151,5 @@ header{height:3.6rem;padding:0 .9rem}.brand img{height:2.5rem}.soc img{width:1.9
 .leg li{padding:.05rem 0}
 
 .chart-addresses{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}.chart-address{appearance:none;display:inline-flex;align-items:center;gap:.5rem;min-height:2rem;padding:.35rem .65rem;background:#050a1d;color:#fff;border:1px solid transparent;border-radius:999px;font:700 .75rem/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}.chart-address code{color:#43c9ff;font-size:.75rem}.chart-address svg{color:#a0b6d1;flex:none}.chart-address:hover,.chart-address:focus-visible{border-color:#8199dd}.chart-address:focus-visible{outline:2px solid #43c9ff;outline-offset:2px}.chart-copy-status{color:#c4d7ff;font:.75rem/1 system-ui,sans-serif}
+
+.tabs{flex-wrap:wrap;gap:.3rem}.tabs button{padding:.18rem clamp(.38rem,1.4vw,.9rem)}.tabs button:focus-visible{outline:2px solid #43c9ff;outline-offset:2px}

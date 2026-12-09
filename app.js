@@ -3,8 +3,8 @@ const TOKEN=CFG.token;
 const b=document.querySelector('.menu'),n=document.getElementById('nav');
 b.onclick=()=>{const v=n.classList.toggle('open');b.setAttribute('aria-expanded',v)};
 n.querySelectorAll('a').forEach(a=>a.onclick=()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false')});
-const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('.tabs button')],TF=[['minute',5],['minute',15],['hour',1],['hour',4],['day',1]];let pool=null;
-tabs.forEach((t,i)=>{t.onclick=()=>{$('.tabs .on').classList.remove('on');t.classList.add('on');if(pool)loadChart(i);}});
+const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('.tabs button')],TF=[["minute",5,60],["minute",15,60],["hour",1,60],["hour",4,60],["hour",1,24],["day",1,60],["hour",4,42],["day",1,30]];let pool=null;
+tabs.forEach((t,i)=>{t.onclick=()=>{const active=$('.tabs .on');active.classList.remove('on');active.setAttribute('aria-pressed','false');t.classList.add('on');t.setAttribute('aria-pressed','true');if(pool)loadChart(i);}});
 function chartMessage(value){
  const s=document.createElementNS('http://www.w3.org/2000/svg','text');
  for(const [k,v] of Object.entries({x:300,y:130,fill:'#9fb0ff','text-anchor':'middle','font-size':16}))s.setAttribute(k,v);
@@ -28,8 +28,8 @@ document.querySelectorAll('.stats b').forEach((e,i)=>e.textContent=v[i]!=null&&N
 loadChart(tabs.findIndex(t=>t.classList.contains('on')));
 }catch(e){chartMessage('Market data unavailable. Open DEX Screener.');}}
 let req=0;
-async function loadChart(i){const id=++req;chartMessage('Loading candles…');try{const[u,a]=TF[i]||TF[2];
-const r=await getJSON('https://api.geckoterminal.com/api/v2/networks/'+CFG.chain+'/pools/'+pool+'/ohlcv/'+u+'?aggregate='+a+'&limit=60&currency=usd');
+async function loadChart(i){const id=++req;chartMessage('Loading candles…');try{const[u,a,limit]=TF[i]||TF[2];
+const r=await getJSON('https://api.geckoterminal.com/api/v2/networks/'+CFG.chain+'/pools/'+pool+'/ohlcv/'+u+'?aggregate='+a+'&limit='+limit+'&currency=usd');
 const l=r.data.attributes.ohlcv_list.filter(c=>Array.isArray(c)&&c.length>=6&&c.slice(0,6).every(Number.isFinite)).slice().reverse();
 if(l.length<3)throw Error('Not enough candles');if(id===req)drawLive(l)
 }catch(e){if(id===req)chartMessage('Candles unavailable. Open DEX Screener.');}}
