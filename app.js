@@ -155,3 +155,85 @@ chartMessage('Loading market data…');live();
   },210);
  },{passive:true});
 })();
+
+(()=>{
+ const button=document.getElementById('swap-connect-wallet');
+ if(!button)return;
+ const status=document.getElementById('swap-wallet-status');
+ const picker=document.getElementById('swap-wallet-picker');
+ const select=document.getElementById('swap-wallet-provider');
+ const wallets=[];
+ let active=null, address='', chain='', busy=false, onAccounts, onChain, onDisconnect;
+ const print=message=>{status.textContent=message;};
+ const render=()=>{
+  button.textContent=address?'DISCONNECT FROM PAGE':'CONNECT WALLET';
+  if(!address){print('');return;}
+  const short=address.slice(0,6)+'…'+address.slice(-4);
+  print(short+(chain==='0x2105'?' · Base':chain?' · Switch to Base in your wallet to use the Base swap.':' · Network unavailable'));
+ };
+ const known=provider=>wallets.findIndex(w=>w.provider===provider);
+ const addWallet=(provider,name)=>{
+  if(!provider||typeof provider.request!=='function'||known(provider)>=0)return;
+  wallets.push({provider,name:typeof name==='string'&&name.trim()?name.trim().slice(0,64):'Browser wallet'});
+ };
+ const redrawPicker=()=>{
+  const current=select.value;
+  select.replaceChildren();
+  const hint=document.createElement('option');
+  hint.value='';hint.textContent='Select a wallet';select.append(hint);
+  wallets.forEach((item,index)=>{
+   const option=document.createElement('option');
+   option.value=String(index);option.textContent=item.name;select.append(option);
+  });
+  select.value=current&&Number(current)<wallets.length?current:'';
+  picker.hidden=false;
+ };
+ window.addEventListener('eip6963:announceProvider',event=>{
+  addWallet(event.detail?.provider,event.detail?.info?.name);
+  if(!picker.hidden&&!busy&&!active)redrawPicker();
+ });
+ window.dispatchEvent(new Event('eip6963:requestProvider'));
+ function forget(){
+  if(active&&typeof active.removeListener==='function'){
+   active.removeListener('accountsChanged',onAccounts);
+   active.removeListener('chainChanged',onChain);
+   active.removeListener('disconnect',onDisconnect);
+  }
+  active=null;address='';chain='';
+ }
+ const validAccount=accounts=>Array.isArray(accounts)&&typeof accounts[0]==='string'&&/^0x[0-9a-fA-F]{40}$/.test(accounts[0])?accounts[0]:'';
+ const refreshChain=async(provider)=>{
+  try{const next=await provider.request({method:'eth_chainId'});if(active===provider&&address){chain=typeof next==='string'?next.toLowerCase():'';render();}}
+  catch{if(active===provider&&address){chain='';render();}}
+ };
+ button.addEventListener('click',async()=>{
+  if(busy)return;
+  if(active){forget();picker.hidden=true;render();print('Disconnected from this page. Manage site permissions in your wallet.');return;}
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+  if(!wallets.length)addWallet(window.ethereum,'Browser wallet');
+  if(!wallets.length){print('No browser wallet found. Open RASSO in your wallet browser, or use Open in Uniswap.');return;}
+  if(wallets.length>1 && (picker.hidden||select.value==='')){redrawPicker();select.focus();print('Choose a wallet, then press Connect Wallet.');return;}
+  const provider=wallets[wallets.length>1?Number(select.value):0]?.provider;
+  if(!provider)return;
+  busy=true;button.disabled=true;print('Confirm the connection in your wallet.');
+  try{
+   const accounts=await provider.request({method:'eth_requestAccounts'});
+   address=validAccount(accounts);
+   if(!address){print('No account shared.');return;}
+   active=provider;picker.hidden=true;
+   onAccounts=next=>{if(active!==provider)return;address=validAccount(next);if(!address)forget();render();};
+   onChain=next=>{if(active!==provider)return;chain=typeof next==='string'?next.toLowerCase():'';render();};
+   onDisconnect=()=>{if(active!==provider)return;forget();render();};
+   if(typeof provider.on==='function'){
+    provider.on('accountsChanged',onAccounts);
+    provider.on('chainChanged',onChain);
+    provider.on('disconnect',onDisconnect);
+   }
+   render();
+   void refreshChain(provider);
+  }catch(error){
+   forget();
+   print(error?.code===4001?'Connection declined.':error?.code===-32002?'Open your wallet to finish the pending connection.':'Could not connect. Check your wallet and try again.');
+  }finally{busy=false;button.disabled=false;}
+ });
+})();
