@@ -39,5 +39,13 @@ h+=`<line x1="${x}" x2="${x}" y1="${y(c[2])}" y2="${y(c[3])}" stroke="${col}" st
 $('#ch').innerHTML=h;const last=l[l.length-1][4];let a='';for(let i=0;i<=4;i++){const yy=10+i*185/4;a+=`<li style="top:${yy/2.6}%">${px(hi-(hi-lo)*i/4)}</li>`}
 $('.ax').innerHTML=a+`<li class="cur" style="top:${y(last)/2.6}%">${px(last)}</li>`}
 const dx=$('.card .btn.dark');dx.href='https://dexscreener.com/'+CFG.chain+'/'+CFG.pair;dx.target='_blank';dx.rel='noopener noreferrer';
-$('#test-contract').href='https://basescan.org/token/'+TOKEN;
+const contractUrl='https://basescan.org/token/'+TOKEN;
+$('#test-contract').href=contractUrl;
+$('#contract-explorer').href=contractUrl;
+$('#contract-address').textContent=TOKEN;
+$('#copy-contract').onclick=async()=>{
+  const status=$('#copy-status');
+  try{await navigator.clipboard.writeText(TOKEN);status.textContent='Copied.';}
+  catch{status.textContent='Could not copy automatically. Open BaseScan to copy the address.';}
+};
 chartMessage('Loading market data…');live();
