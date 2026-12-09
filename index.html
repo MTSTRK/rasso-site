@@ -22,6 +22,18 @@
 <section id="memes" class="paper memes"><div class="mh"><h2><img src="art/memes-title.webp" alt="Memes"></h2><p>The home of RASSO memes.</p><div style="display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin:.7rem 0"><a class="btn cream" href="https://t.me/addstickers/RASSO_Crypto_Reactions" target="_blank" rel="noopener noreferrer">GET STICKERS ↗</a><a class="btn lime" id="post-on-x" href="https://twitter.com/intent/tweet?text=A%20little%20raccoon.%20A%20very%20loud%20community.%20%F0%9F%A6%9D%20Meet%20RASSO%2C%20born%20on%20Base.&amp;url=https%3A%2F%2Frasso-site.vercel.app%2F" target="_blank" rel="noopener noreferrer">POST ON X ↗</a></div></div><div class="gal"><a href="art/meme1.webp" download><img src="art/meme1.webp" alt="RASSO in sunglasses"></a><a href="art/meme2.webp" download><img src="art/meme2.webp" alt="Shocked RASSO"></a><a href="art/meme3.webp" download><img src="art/meme3.webp" alt="RASSO with coffee"></a><a href="art/meme4.webp" download><img src="art/meme4.webp" alt="RASSO under the moon"></a><a href="art/meme5.webp" download><img src="art/meme5.webp" alt="RASSO with cash"></a></div></section>
 
 <section id="buy" class="buy"><h2><img src="art/buy-title.webp" alt="How to buy $RASSO"></h2><div class="steps"><div class="st"><img src="art/ico-wallet.webp" alt=""><em>1</em><p>Get ETH<br>on Base</p></div><span class="ar">→</span><div class="st"><img src="art/ico-uni.webp" alt=""><em>2</em><p>Swap for $RASSO<br>on Uniswap</p></div><span class="ar">→</span><div class="st"><img src="art/ico-crown.webp" alt=""><em>3</em><p>HODL, meme<br>and have fun!</p></div></div></section>
+<section id="swap" class="swap-stage" aria-labelledby="swap-title">
+  <div class="swap-card">
+    <div class="swap-head"><h2 id="swap-title">Swap preview</h2><span>BASE · TEST ONLY</span></div>
+    <div class="swap-field"><label for="swap-amount">You enter</label><div class="swap-value"><input id="swap-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-describedby="swap-note"><span class="swap-chip">WETH</span></div></div>
+    <div class="swap-arrow" aria-hidden="true">↓</div>
+    <div class="swap-field"><label for="swap-estimate">Estimated output</label><div class="swap-value"><output id="swap-estimate" for="swap-amount">—</output><span class="swap-chip">RUSSELL</span></div></div>
+    <details class="swap-detail"><summary>Quote details</summary><dl><div><dt>Data source</dt><dd>Russell / WETH spot price</dd></div><div><dt>Minimum received</dt><dd>—</dd></div><div><dt>Gas &amp; price impact</dt><dd>Not estimated</dd></div></dl></details>
+    <button class="swap-disabled" type="button" disabled>RASSO not launched yet</button>
+    <p id="swap-note">For testing only. This is not a trade quote.</p>
+    <p id="swap-status" class="swap-status" role="status"></p>
+  </div>
+</section>
 
 <footer id="faq" class="paper foot"><div class="fq"><h2><img src="art/faq-title.webp" alt="FAQ"></h2>
 <details><summary>What is RASSO?</summary><p>RASSO is a chaotic raccoon meme token concept born on Base.</p></details>

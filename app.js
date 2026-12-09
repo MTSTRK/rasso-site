@@ -17,6 +17,7 @@ async function live(){try {
 const j=await getJSON('https://api.dexscreener.com/latest/dex/pairs/'+CFG.chain+'/'+CFG.pair);
 const p=(j.pairs||[]).find(p=>p.chainId===CFG.chain&&p.pairAddress.toLowerCase()===CFG.pair.toLowerCase()&&p.baseToken.address.toLowerCase()===TOKEN.toLowerCase());if(!p)throw Error('Pool mismatch');
 pool=CFG.pair;
+setSwapPrice(p);
 $('.pair h3').firstChild.textContent=p.baseToken.symbol+' / '+p.quoteToken.symbol+' ';
 $('#chart-ca-label').textContent=p.baseToken.symbol.length>3?p.baseToken.symbol.slice(0,3)+'…':p.baseToken.symbol;
 const price=Number(p.priceUsd),ch=Number(p.priceChange?.h24);
@@ -62,4 +63,16 @@ function chartAddress(buttonId,valueId,address,kind){
 }
 chartAddress('#chart-copy-ca','#chart-ca',TOKEN,'CA');
 chartAddress('#chart-copy-pair','#chart-pair',CFG.pair,'PAIR');
+let swapRate=null;
+function updateSwap(){
+ const amount=$('#swap-amount').valueAsNumber, out=$('#swap-estimate');
+ if(!swapRate||!(amount>0)||!Number.isFinite(amount)){out.textContent='—';return;}
+ const estimate=amount/swapRate;
+ out.textContent=Number.isFinite(estimate)?estimate.toLocaleString('en-US',{maximumSignificantDigits:7}):'—';
+}
+function setSwapPrice(p){
+ const price=Number(p.priceNative);
+ if(p.quoteToken.symbol.toUpperCase()==='WETH'&&Number.isFinite(price)&&price>0){swapRate=price;$('#swap-status').textContent='';updateSwap();}
+}
+$('#swap-amount').addEventListener('input',updateSwap);
 chartMessage('Loading market data…');live();
