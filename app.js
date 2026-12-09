@@ -76,3 +76,11 @@ function setSwapPrice(p){
 }
 $('#swap-amount').addEventListener('input',updateSwap);
 chartMessage('Loading market data…');live();
+
+const heroToss=document.getElementById('hero-toss');
+const heroTossButton=document.getElementById('hero-toss-button');
+if(heroToss&&heroTossButton)heroTossButton.addEventListener('click',()=>{
+ heroToss.classList.remove('is-tossing');
+ void heroToss.offsetWidth;
+ heroToss.classList.add('is-tossing');
+});
