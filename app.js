@@ -64,7 +64,22 @@ function chartAddress(buttonId,valueId,address,kind){
 chartAddress('#chart-copy-ca','#chart-ca',TOKEN,'CA');
 chartAddress('#chart-copy-pair','#chart-pair',CFG.pair,'PAIR');
 let swapRate=null;
+const wethAddress='0x4200000000000000000000000000000000000006';
+function syncSwapLink(){
+ const input=$('#swap-amount');
+ const href=new URL('https://app.uniswap.org/swap');
+ href.searchParams.set('chain',CFG.chain);
+ href.searchParams.set('inputCurrency',wethAddress);
+ href.searchParams.set('outputCurrency',TOKEN);
+ const amount=input.value.trim();
+ if(/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(amount)&&Number.isFinite(Number(amount))&&Number(amount)>0){
+  href.searchParams.set('field','input');
+  href.searchParams.set('value',amount.startsWith('.')?'0'+amount:amount);
+ }
+ $('#swap-on-uniswap').href=href.href;
+}
 function updateSwap(){
+ syncSwapLink();
  const amount=$('#swap-amount').valueAsNumber, out=$('#swap-estimate');
  if(!swapRate||!(amount>0)||!Number.isFinite(amount)){out.textContent='—';return;}
  const estimate=amount/swapRate;
@@ -75,6 +90,7 @@ function setSwapPrice(p){
  if(p.quoteToken.symbol.toUpperCase()==='WETH'&&Number.isFinite(price)&&price>0){swapRate=price;$('#swap-status').textContent='';updateSwap();}
 }
 $('#swap-amount').addEventListener('input',updateSwap);
+syncSwapLink();
 chartMessage('Loading market data…');live();
 
 (()=>{
